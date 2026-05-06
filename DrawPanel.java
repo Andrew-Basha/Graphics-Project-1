@@ -2,7 +2,7 @@ import java.awt.*;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 import javax.swing.JPanel;
-import java.time.LocalTime;
+import java.util.ArrayList;
 
 public class DrawPanel extends JPanel implements MouseListener {
 
@@ -10,14 +10,49 @@ public class DrawPanel extends JPanel implements MouseListener {
     private int[][] grid;
     static int i = 0;
     BrickLayer j = new BrickLayer();
+    int k = 0;
     public DrawPanel() {
         this.addMouseListener(this);
         grid = new int[j.getBricks().size()][j.getMaxEnd()];
     }
 
-    public void drawBrick(Brick brick) {
+    public void drawBrickAtHeight(Brick brick, int height) {
         for (int i = brick.getStart(); i <= brick.getEnd(); i++) {
-            grid[j.getBricks().size() - brick.getHeight()][i] = 1;
+            grid[height][i] = 1;
+        }
+    }
+
+    public void clearBrickAtHeight(Brick brick, int height) {
+        for (int i = brick.getStart(); i <= brick.getEnd(); i++) {
+            grid[height][i] = 0;
+        }
+
+    }
+
+    public void drawFallingBrick(ArrayList<Brick> list, int brickNum, int height){
+        drawBrickAtHeight(list.get(brickNum), height);
+        height += brickNum;
+        for (int i = 0; i < brickNum; i++) {
+            if (grid.length - list.get(i).getHeight() >= height) {
+                drawBrickAtHeight(list.get(i), height);
+                height--;
+                clearBrickAtHeight(list.get(i), height);
+            } else {
+                height--;
+            }
+        }
+    }
+
+    public void drawFallingBrick(ArrayList<Brick> list, int height){
+        height += list.size();
+        for (int i = 0; i < list.size(); i++) {
+            if (grid.length - list.get(i).getHeight() >= height) {
+                drawBrickAtHeight(list.get(i), height);
+                height--;
+                clearBrickAtHeight(list.get(i), height);
+            } else {
+                height--;
+            }
         }
     }
 
@@ -45,13 +80,20 @@ public class DrawPanel extends JPanel implements MouseListener {
         }
     }
 
-    @Override
-    public void mouseClicked(MouseEvent e) {
+    public void bricks() {
         if (i < j.getBricks().size()) {
             j.findHeight(j.getBricks());
-            drawBrick(j.getBricks().get(i));
+            drawFallingBrick(j.getBricks(), i, 0);
             i++;
+        } else {
+            drawFallingBrick(j.getBricks(), k);
+            k++;
         }
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e) {
+
     }
 
     @Override

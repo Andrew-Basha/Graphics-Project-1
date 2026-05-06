@@ -26,6 +26,9 @@ public class MainFrame extends JFrame implements Runnable {
 
     public void run() {
         while (true) {
+            if ((System.nanoTime() - Main.programStartTime) % 100000000 == 0) {
+                p.bricks();
+            }
             p.repaint();
         }
     }
